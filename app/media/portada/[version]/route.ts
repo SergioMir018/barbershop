@@ -6,7 +6,7 @@ export async function GET(_request: Request, context: { params: Promise<{ versio
   const { version } = await context.params;
   const value = Number(version);
   if (!Number.isSafeInteger(value) || value < 1) return new Response(null, { status: 404 });
-  const image = contentStore().cover(value);
+  const image = await contentStore().cover(value);
   if (!image) {
     return new Response(null, { status: 307, headers: { Location: '/portada.webp', 'Cache-Control': 'no-store' } });
   }

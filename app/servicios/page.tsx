@@ -7,7 +7,7 @@ import { PublicShell } from '../public-shell.tsx';
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
-  const { content } = readPublicContent();
+  const { content } = await readPublicContent();
   return {
     title: `Servicios de barbería | ${content.name}`,
     description: 'Consulta el catálogo de cortes y servicios de la barbería.',
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ServicesPage() {
   await connection();
-  const { content } = readPublicContent();
+  const { content } = await readPublicContent();
   const whatsapp = whatsAppLink(content);
 
   return (

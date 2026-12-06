@@ -17,13 +17,13 @@ const stylePhotos = new Map([
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
-  const { content } = readPublicContent();
+  const { content } = await readPublicContent();
   return { title: content.name, description: content.intro };
 }
 
 export default async function HomePage() {
   await connection();
-  const { content, coverVersion, coordinates } = readPublicContent();
+  const { content, coverVersion, coordinates } = await readPublicContent();
   const maps = locationLinks(content.address, coordinates);
   const networks = socialLinks(content);
   const whatsapp = whatsAppLink(content);

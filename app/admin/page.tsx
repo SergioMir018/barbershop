@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Administración de la barbería', robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
-  const [session, published] = await Promise.all([getAdminSession(), Promise.resolve().then(() => contentStore().read())]);
+  const [session, published] = await Promise.all([getAdminSession(), contentStore().read()]);
 
   return (
     <div className="admin-site">
