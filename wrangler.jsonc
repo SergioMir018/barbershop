@@ -22,11 +22,6 @@
 		{
 			"binding": "DB",
 			"database_name": "barberia",
-			"database_id": "00000000-0000-0000-0000-000000000000"
-		},
-		{
-			"binding": "barberia",
-			"database_name": "barberia",
 			"database_id": "8c6521ae-28c4-47c9-820a-daddd520bb83"
 		}
 	],
