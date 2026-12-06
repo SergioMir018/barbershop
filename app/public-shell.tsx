@@ -32,9 +32,11 @@ export function PublicShell({ page, name, whatsapp, children }: { page: PublicPa
         <div className="site-shell public-footer-inner">
           <Brand name={name} />
           <nav aria-label="Pie de página">
-            <Link href="/servicios">Servicios</Link>
-            <Link href={contact}>Redes sociales</Link>
-            <a href="/admin">Administración</a>
+            {page === 'home' ? (
+              <Link href="/servicios">Servicios</Link>
+            ) : (
+              <Link href={contact}>Redes sociales</Link>
+            )}
           </nav>
         </div>
       </footer>

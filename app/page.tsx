@@ -7,7 +7,6 @@ import { coverUrl, readPublicContent } from '../lib/content-store.ts';
 import { HomeMotion } from './home-motion.tsx';
 import { OpeningHours } from './opening-hours.tsx';
 import { PublicShell } from './public-shell.tsx';
-import { ScissorTrail } from './scissor-trail.tsx';
 
 const socialIcons = { Instagram: Camera, Facebook: UsersRound, WhatsApp: MessageCircle };
 const stylePhotos = new Map([
@@ -51,6 +50,10 @@ export default async function HomePage() {
         </section>
 
         <section className="home-styles" id="estilos" aria-labelledby="estilos-titulo">
+          <svg className="home-style-divider" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M0 58C196 75 305 78 488 45S766 13 915 38 1107 64 1200 42V80H0Z" />
+            <path d="M0 58C196 75 305 78 488 45S766 13 915 38 1107 64 1200 42" vectorEffect="non-scaling-stroke" />
+          </svg>
           <div className="site-shell home-style-grid">
             <div className="home-style-intro" data-scroll-reveal>
               <h2 id="estilos-titulo">Encuentra tu estilo</h2>
@@ -59,7 +62,6 @@ export default async function HomePage() {
                 <Link className="public-button public-button--outline" href="/servicios">Ver todos los servicios</Link>
               </div>
             </div>
-            <ScissorTrail />
             <ul className="home-style-cards">
               {content.services.slice(0, 3).map((service, index) => (
                 <li key={`${service.name}-${index}`}>

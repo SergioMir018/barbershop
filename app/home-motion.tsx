@@ -1,26 +1,62 @@
 'use client';
 
 import { gsap } from 'gsap';
-import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-function animateCutTrack(page: HTMLElement) {
-  const track = page.querySelector<HTMLElement>('[data-cut-track]');
-  if (!track) return;
-  const guide = track.querySelector<SVGPathElement>('[data-cut-guide]')!;
+function animateCutTrack(track: HTMLElement) {
   const scissors = track.querySelector<HTMLElement>('[data-cut-scissors]')!;
-  const scraps = track.querySelectorAll('[data-cut-scrap]');
-  gsap.set(scraps, { opacity: 0, scale: 0.45, transformOrigin: 'center' });
+  const blades = scissors.querySelectorAll('[data-cut-blade]');
+  const point = track.querySelector('[data-cut-point]')!;
+  const tuft = track.querySelector('[data-cut-tuft]')!;
+  const clippings = track.querySelectorAll('[data-cut-clipping]');
+  const openBlade = (index: number) => index === 0 ? 'rotate(-16)' : 'rotate(16)';
 
-  gsap.timeline({
-    scrollTrigger: { trigger: track, start: 'top 70%', end: 'bottom 12%', scrub: 0.42, invalidateOnRefresh: true },
-    defaults: { ease: 'none' },
-  })
-    .to(scissors, { motionPath: { path: guide, align: guide, alignOrigin: [0.45, 0.5], autoRotate: true }, duration: 1 }, 0)
-    .fromTo('[data-cut-mask]', { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 1 }, 0)
-    .to('[data-cut-blade]', { rotation: (index) => index === 0 ? 19 : -19, svgOrigin: '36 35', ease: 'sine.inOut', repeat: 15, yoyo: true, duration: 0.0625 }, 0)
-    .to(scraps, { opacity: 1, scale: 1, stagger: 0.25, duration: 0.12, ease: 'back.out(1.8)' }, 0.27);
+  const cut = gsap.timeline({ paused: true })
+    .to(scissors, { opacity: 1, duration: 0.15 }, 0)
+    .to(scissors, {
+      x: () => {
+        const bounds = point.getBoundingClientRect();
+        return bounds.left + bounds.width / 2 - track.getBoundingClientRect().left - scissors.offsetLeft;
+      },
+      y: () => {
+        const bounds = point.getBoundingClientRect();
+        return bounds.top + bounds.height / 2 - track.getBoundingClientRect().top - scissors.offsetTop;
+      },
+      rotation: -9,
+      duration: 0.56,
+      ease: 'power2.out',
+    }, 0)
+    .to(blades, { attr: { transform: 'rotate(0)' }, duration: 0.11, ease: 'power2.in' }, 0.56)
+    .to(tuft, { opacity: 0, x: 4, y: -7, duration: 0.09 }, 0.67)
+    .fromTo(clippings, { opacity: 1, x: 0, y: 0 }, {
+      opacity: 0,
+      x: (piece: number) => [-15, 7, 21][piece],
+      y: (piece: number) => [-9, -24, -13][piece],
+      duration: 0.35,
+      ease: 'power2.out',
+      immediateRender: false,
+    }, 0.67)
+    .to(blades, { attr: { transform: openBlade }, duration: 0.14, ease: 'power2.out' }, 0.83)
+    .to(scissors, {
+      x: () => track.clientWidth * 0.96 - scissors.offsetLeft,
+      y: () => track.clientHeight * 0.46 - scissors.offsetTop,
+      rotation: 18,
+      opacity: 0,
+      duration: 0.39,
+      ease: 'power2.in',
+    }, 0.93);
+
+  ScrollTrigger.create({
+    trigger: point,
+    start: 'top 90%',
+    end: 'bottom top',
+    onUpdate(trigger) {
+      if (!trigger.isActive || trigger.direction !== 1) return;
+      trigger.kill();
+      cut.play();
+    },
+  });
 }
 
 export function HomeMotion({ children }: { children: ReactNode }) {
@@ -29,7 +65,7 @@ export function HomeMotion({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const page = root.current;
     if (!page) return;
-    gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+    gsap.registerPlugin(ScrollTrigger);
     const motion = gsap.matchMedia();
 
     motion.add('(prefers-reduced-motion: no-preference)', () => {
@@ -70,7 +106,8 @@ export function HomeMotion({ children }: { children: ReactNode }) {
         });
       }
 
-      animateCutTrack(page);
+      const cutTrack = page.querySelector<HTMLElement>('[data-cut-track]');
+      if (cutTrack) animateCutTrack(cutTrack);
 
       if (page.querySelector('#horario')) {
         gsap.from('[data-hours-hand]', {

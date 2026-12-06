@@ -1,9 +1,12 @@
+import { ScissorTrail } from './scissor-trail.tsx';
+
 export function OpeningHours({ hours }: { hours: string }) {
   const lines = hours.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   if (!lines.length) return null;
 
   return (
     <section className="home-hours" id="horario" aria-labelledby="horario-titulo">
+      <ScissorTrail />
       <div className="site-shell home-hours-grid">
         <h2 id="horario-titulo" data-scroll-reveal>Horario de atención</h2>
         <div className="hours-card" data-scroll-reveal="0.08">
