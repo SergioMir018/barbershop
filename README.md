@@ -30,6 +30,7 @@ Los valores válidos del entorno tienen prioridad sobre los del editor. Si una v
 
 - Usa un servidor Node.js con un volumen persistente. Configura `DATABASE_PATH` con una ruta con permiso de escritura dentro del volumen. Puedes pasar el resto de la configuración como variables de entorno o mediante `.env.local`.
 - Configura `BETTER_AUTH_URL` con el origen HTTPS de la web, por ejemplo `https://barberia.example.com`, y genera un secreto propio del servidor.
+- Configura `BARBERIA_SITE_URL` con ese mismo origen antes de compilar. Next.js lo usa para las URLs canónicas, `/sitemap.xml` y `/robots.txt`.
 - Ejecuta `npm ci`, `npm run admin:setup`, `npm run build` y `npm run start`, en ese orden. El proceso escucha en `localhost` de forma predeterminada. Sirve la web mediante un proxy HTTPS que preserve `Host` y sobrescriba `X-Real-IP` con la IP validada del cliente. Restringe el puerto de Next.js al proxy.
 - Para una copia de seguridad del contenido, la foto y la cuenta, detén el proceso y guarda el archivo SQLite del volumen junto con cualquier archivo `-wal` que exista. Conserva las variables de entorno de producción en el sistema de secretos de tu servidor.
 
@@ -47,7 +48,7 @@ OpenNext empaqueta la aplicación para el Worker `barbershop`. D1 guarda el cont
 
 3. En **Settings → Variables and Secrets** del Worker, configura `BETTER_AUTH_URL` con `https://barbershop.sergiommirs.workers.dev`, `ADMIN_EMAIL` con el correo anterior y un nuevo `BETTER_AUTH_SECRET` como secreto. Configura también `BARBERIA_COORDINATES`, `BARBERIA_ADDRESS` y `BARBERIA_WHATSAPP` con los valores que quieras publicar. D1 arranca con el contenido de ejemplo y luego guarda lo que publiques desde el panel. El archivo SQLite local y su cuenta de prueba son independientes.
 4. En **Settings → Build**, usa `npm run build:worker` como comando de compilación y `npm run deploy:worker` como comando de despliegue. Sube la configuración con el ID real de D1 a la rama conectada. Para publicar desde una terminal autenticada, ejecuta los mismos comandos en ese orden.
-5. Si conectas otro dominio más adelante, actualiza `BETTER_AUTH_URL` con su origen HTTPS. Si renombras el Worker, actualiza tanto `name` como el servicio `WORKER_SELF_REFERENCE` en `wrangler.jsonc`.
+5. Si conectas otro dominio más adelante, actualiza `BETTER_AUTH_URL` con su origen HTTPS y configura `BARBERIA_SITE_URL` con ese origen en el entorno del build. Si renombras el Worker, actualiza tanto `name` como el servicio `WORKER_SELF_REFERENCE` en `wrangler.jsonc`.
 
 Para probar D1 localmente, usa `npx wrangler d1 migrations apply DB --local` y `npm run admin:setup -- --d1 --local --email admin@ejemplo.com`. Crea un archivo `.dev.vars` con el correo, un secreto de prueba y `BETTER_AUTH_URL=http://localhost:8078`. Ejecuta `npm run build:worker` y `npm run preview:worker -- --port 8078`. La vista previa guarda su propia base en `.wrangler`.
 
